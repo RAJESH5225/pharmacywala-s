@@ -10,6 +10,7 @@ const DrawerLayout = () => {
       <Drawer.Screen
         name="index"
         options={{
+          headerShown: false,
           headerTitle: 'Home',
           drawerLabel: 'Home',
           drawerIcon: ({ size, color }) => (
