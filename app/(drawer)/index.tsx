@@ -41,12 +41,7 @@ import {
 import { AnimatedHumanLabsLogo } from '@/components/home/AnimatedHumanLabsLogo';
 import { AnimatedSearchBar } from '@/components/home/AnimatedSearchBar';
 import { FloatingCartBar } from '@/components/home/FloatingCartBar';
-import {
-  AddressSheetModal,
-  ProfileSheetModal,
-  QuickActionKind,
-  QuickActionModal,
-} from '@/components/home/HomeModals';
+import { AddressSheetModal, QuickActionKind, QuickActionModal } from '@/components/home/HomeModals';
 import {
   PromoBannerCarousel,
   TrustPromiseStrip,
@@ -102,7 +97,6 @@ export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<CareCategoryId | null>(null);
   const [addressModalOpen, setAddressModalOpen] = useState(false);
-  const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [activeQuickAction, setActiveQuickAction] = useState<QuickActionKind>(null);
 
   const cartEntries = Object.values(cartItems);
@@ -181,7 +175,7 @@ export default function HomeScreen() {
 
           <View className="shrink-0 flex-row items-center gap-2">
             <TouchableOpacity
-              onPress={() => setProfileModalOpen(true)}
+              onPress={() => router.push('/account')}
               activeOpacity={0.75}
               accessibilityRole="button"
               accessibilityLabel="Account"
@@ -504,7 +498,6 @@ export default function HomeScreen() {
       </KeyboardAvoidingView>
 
       <AddressSheetModal visible={addressModalOpen} onClose={() => setAddressModalOpen(false)} />
-      <ProfileSheetModal visible={profileModalOpen} onClose={() => setProfileModalOpen(false)} />
       <QuickActionModal action={activeQuickAction} onClose={() => setActiveQuickAction(null)} />
     </SafeAreaView>
   );

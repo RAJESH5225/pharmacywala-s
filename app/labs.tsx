@@ -40,12 +40,7 @@ import {
 
 import { AnimatedHumanLabsLogo } from '@/components/home/AnimatedHumanLabsLogo';
 import { FloatingCartBar } from '@/components/home/FloatingCartBar';
-import {
-  AddressSheetModal,
-  ProfileSheetModal,
-  QuickActionKind,
-  QuickActionModal,
-} from '@/components/home/HomeModals';
+import { AddressSheetModal, QuickActionKind, QuickActionModal } from '@/components/home/HomeModals';
 import { AnimatedLabBanner, CallToBookButton } from '@/components/labs/AnimatedLabBanner';
 import {
   LAB_CATEGORIES,
@@ -111,7 +106,6 @@ export default function LabsScreen() {
   const [showAllCategories, setShowAllCategories] = useState(false);
   const [showAllPrices, setShowAllPrices] = useState(false);
   const [addressModalOpen, setAddressModalOpen] = useState(false);
-  const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [quickAction, setQuickAction] = useState<QuickActionKind>(null);
 
   const cartEntries = Object.values(cartItems);
@@ -222,7 +216,7 @@ export default function LabsScreen() {
             </TouchableOpacity>
 
             <TouchableOpacity
-              onPress={() => setProfileModalOpen(true)}
+              onPress={() => router.push('/account')}
               activeOpacity={0.75}
               accessibilityRole="button"
               accessibilityLabel="Account"
@@ -535,7 +529,6 @@ export default function LabsScreen() {
       </KeyboardAvoidingView>
 
       <AddressSheetModal visible={addressModalOpen} onClose={() => setAddressModalOpen(false)} />
-      <ProfileSheetModal visible={profileModalOpen} onClose={() => setProfileModalOpen(false)} />
       <QuickActionModal action={quickAction} onClose={() => setQuickAction(null)} />
     </SafeAreaView>
   );
