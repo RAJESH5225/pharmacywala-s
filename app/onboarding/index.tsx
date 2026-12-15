@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Image,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -10,7 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Mail, ShieldCheck, Store, X } from 'lucide-react-native';
+import { Mail, Store, X } from 'lucide-react-native';
 
 import { OnboardingButton } from '@/components/onboarding/OnboardingPrimitives';
 import { WelcomeCollage } from '@/components/onboarding/WelcomeCollage';
@@ -42,10 +43,12 @@ export default function WelcomeScreen() {
 
         <View className="shrink-0 bg-white px-5 pb-4 pt-1">
           <View className="items-center">
-            <View className="mb-1.5 flex-row items-center gap-1.5">
-              <View className="h-6 w-6 items-center justify-center rounded-lg bg-[#009DE0]">
-                <ShieldCheck size={14} color="#FFFFFF" strokeWidth={2.5} />
-              </View>
+            <View className="mb-1.5 flex-row items-center gap-2">
+              <Image
+                source={require('../../assets/icon.png')}
+                className="h-8 w-8 rounded-lg"
+                resizeMode="contain"
+              />
               <Text className="text-[22px] font-extrabold italic tracking-tight text-[#202125]">
                 PharmacyWala
               </Text>

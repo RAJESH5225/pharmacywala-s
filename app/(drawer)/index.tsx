@@ -2,15 +2,13 @@ import React, { useMemo, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation } from 'expo-router';
+import { useNavigation, useRouter } from 'expo-router';
 import { DrawerNavigationProp } from 'expo-router/drawer';
 import {
   Activity,
@@ -29,8 +27,6 @@ import {
   PhoneCall,
   Pill,
   Plus,
-  ScanLine,
-  Search,
   ShieldPlus,
   ShoppingBag,
   Sparkles,
@@ -40,12 +36,13 @@ import {
   Upload,
   User,
   Wind,
-  X,
 } from 'lucide-react-native';
 
+import { AnimatedHumanLabsLogo } from '@/components/home/AnimatedHumanLabsLogo';
+import { AnimatedSearchBar } from '@/components/home/AnimatedSearchBar';
+import { FloatingCartBar } from '@/components/home/FloatingCartBar';
 import {
   AddressSheetModal,
-  CartSheetModal,
   ProfileSheetModal,
   QuickActionKind,
   QuickActionModal,
@@ -94,6 +91,7 @@ function renderCategoryIcon(id: CareCategoryId, color: string, size = 26) {
 }
 
 export default function HomeScreen() {
+  const router = useRouter();
   const navigation = useNavigation<DrawerNavigationProp<Record<string, undefined>>>();
   const address = useOnboardingStore((s) => s.address);
 
@@ -105,7 +103,6 @@ export default function HomeScreen() {
   const [selectedCategory, setSelectedCategory] = useState<CareCategoryId | null>(null);
   const [addressModalOpen, setAddressModalOpen] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
-  const [cartModalOpen, setCartModalOpen] = useState(false);
   const [activeQuickAction, setActiveQuickAction] = useState<QuickActionKind>(null);
 
   const cartEntries = Object.values(cartItems);
@@ -150,32 +147,39 @@ export default function HomeScreen() {
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 12}>
         {/* Top Bar: Drawer + Address Selector + Profile & Cart */}
         <View className="flex-row items-center justify-between px-4 pb-2 pt-2">
-          <View className="mr-2 flex-1 flex-row items-center">
+          <View className="mr-2.5 min-w-0 flex-1 flex-row items-center">
             <TouchableOpacity
               onPress={() => navigation.openDrawer()}
               activeOpacity={0.75}
               accessibilityRole="button"
               accessibilityLabel="Open menu"
-              className="mr-2.5 h-10 w-10 items-center justify-center rounded-full bg-[#F5F4F0]">
+              className="mr-2.5 h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F5F4F0]">
               <Menu size={19} color="#202125" strokeWidth={2.2} />
             </TouchableOpacity>
 
-            <TouchableOpacity
-              onPress={() => setAddressModalOpen(true)}
-              activeOpacity={0.75}
-              accessibilityRole="button"
-              className="max-w-[215px] flex-row items-center rounded-full border border-[#E4E4E7] bg-white px-3 py-2">
-              <View className="mr-2 h-5 w-5 items-center justify-center rounded-full bg-[#E8F7FD]">
-                <MapPin size={12} color="#009DE0" strokeWidth={2.4} />
-              </View>
-              <Text className="flex-shrink text-[14px] font-bold text-[#202125]" numberOfLines={1}>
-                {displayAddress}
-              </Text>
-              <ChevronDown size={16} color="#52525B" strokeWidth={2.2} style={{ marginLeft: 4 }} />
-            </TouchableOpacity>
+            <View className="min-w-0 flex-1 items-start">
+              <TouchableOpacity
+                onPress={() => setAddressModalOpen(true)}
+                activeOpacity={0.75}
+                accessibilityRole="button"
+                className="max-w-full flex-row items-center overflow-hidden rounded-full border border-[#E4E4E7] bg-white px-3 py-2">
+                <View className="mr-2 h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E8F7FD]">
+                  <MapPin size={12} color="#009DE0" strokeWidth={2.4} />
+                </View>
+                <Text
+                  className="min-w-0 flex-shrink text-[14px] font-bold text-[#202125]"
+                  numberOfLines={1}
+                  ellipsizeMode="tail">
+                  {displayAddress}
+                </Text>
+                <View className="ml-1 shrink-0">
+                  <ChevronDown size={16} color="#52525B" strokeWidth={2.2} />
+                </View>
+              </TouchableOpacity>
+            </View>
           </View>
 
-          <View className="flex-row items-center gap-2">
+          <View className="shrink-0 flex-row items-center gap-2">
             <TouchableOpacity
               onPress={() => setProfileModalOpen(true)}
               activeOpacity={0.75}
@@ -186,7 +190,7 @@ export default function HomeScreen() {
             </TouchableOpacity>
 
             <TouchableOpacity
-              onPress={() => setCartModalOpen(true)}
+              onPress={() => router.push('/checkout')}
               activeOpacity={0.75}
               accessibilityRole="button"
               accessibilityLabel="Open cart"
@@ -219,21 +223,7 @@ export default function HomeScreen() {
 
           {/* Search + Upload Prescription Row */}
           <View className="mt-3.5 flex-row items-center gap-2.5 px-4">
-            <View className="h-12 flex-1 flex-row items-center rounded-full border border-[#E4E4E7] bg-[#FAFAFA] px-3.5">
-              <Search size={17} color="#009DE0" strokeWidth={2.3} />
-              <TextInput
-                value={searchQuery}
-                onChangeText={setSearchQuery}
-                placeholder="Search medicines, care..."
-                placeholderTextColor="#71717A"
-                className="ml-2 flex-1 p-0 text-[14px] font-medium text-[#202125]"
-              />
-              {searchQuery.length > 0 ? (
-                <Pressable onPress={() => setSearchQuery('')} hitSlop={8}>
-                  <X size={16} color="#71717A" strokeWidth={2.2} />
-                </Pressable>
-              ) : null}
-            </View>
+            <AnimatedSearchBar value={searchQuery} onChangeText={setSearchQuery} />
 
             <TouchableOpacity
               onPress={() => setActiveQuickAction('prescription')}
@@ -256,17 +246,17 @@ export default function HomeScreen() {
           {/* 4 Pastel Quick-Action Cards */}
           <View className="mt-4 flex-row gap-2.5 px-4">
             <TouchableOpacity
-              onPress={() => setActiveQuickAction('packages')}
+              onPress={() => router.push('/labs')}
               activeOpacity={0.78}
               className="flex-1 items-center rounded-2xl bg-[#F7ECFC] px-1.5 py-3">
               <View className="mb-1.5 h-9 w-9 items-center justify-center rounded-xl bg-white/80">
-                <ScanLine size={20} color="#9333EA" strokeWidth={2} />
+                <AnimatedHumanLabsLogo size={28} />
               </View>
               <Text className="text-center text-[11px] font-medium leading-[14px] text-[#52525B]">
-                Full body
+                Book
               </Text>
               <Text className="text-center text-[12px] font-extrabold leading-[15px] text-[#202125]">
-                Packages
+                Labs
               </Text>
             </TouchableOpacity>
 
@@ -317,7 +307,7 @@ export default function HomeScreen() {
           </View>
 
           {/* Swipeable Promo Banners (Up to 45% Off, Best Skin Care, Free Delivery ₹499+) */}
-          <PromoBannerCarousel onSelectCategory={(id) => setSelectedCategory(id)} />
+          <PromoBannerCarousel onSelectCategory={setSelectedCategory} />
 
           {/* Distinct Medical Catalog: Shop by Care (4-column Grid) */}
           <View className="mt-6 px-4">
@@ -498,43 +488,24 @@ export default function HomeScreen() {
           </View>
 
           {/* Daily Wellness & Nutrition 2x2 Showcase */}
-          <WellnessShowcaseSection onSelectCategory={(id) => setSelectedCategory(id)} />
+          <WellnessShowcaseSection onSelectCategory={setSelectedCategory} />
 
           {/* PharmacyWala Care Promise Strip */}
           <TrustPromiseStrip />
         </ScrollView>
 
         {/* Floating Bottom Cart Summary Bar */}
-        {totalCartItems > 0 ? (
-          <View className="absolute bottom-3 left-4 right-4">
-            <TouchableOpacity
-              onPress={() => setCartModalOpen(true)}
-              activeOpacity={0.88}
-              className="flex-row items-center justify-between rounded-2xl bg-[#181920] px-4 py-3.5 shadow-lg">
-              <View className="flex-row items-center">
-                <View className="mr-3 h-9 w-9 items-center justify-center rounded-xl bg-[#009DE0]">
-                  <ShoppingBag size={18} color="#FFFFFF" strokeWidth={2.2} />
-                </View>
-                <View>
-                  <Text className="text-[12px] font-medium text-[#D4D4D8]">
-                    {totalCartItems} {totalCartItems === 1 ? 'item' : 'items'} in cart
-                  </Text>
-                  <Text className="text-[16px] font-extrabold text-white">₹{totalCartPrice}</Text>
-                </View>
-              </View>
-
-              <View className="rounded-xl bg-[#56C2EC] px-4 py-2">
-                <Text className="text-[13px] font-extrabold text-[#18202C]">View Cart</Text>
-              </View>
-            </TouchableOpacity>
-          </View>
-        ) : null}
+        <FloatingCartBar
+          totalItems={totalCartItems}
+          totalPrice={totalCartPrice}
+          subtitleSuffix="in cart"
+          onPress={() => router.push('/checkout')}
+        />
       </KeyboardAvoidingView>
 
       <AddressSheetModal visible={addressModalOpen} onClose={() => setAddressModalOpen(false)} />
       <ProfileSheetModal visible={profileModalOpen} onClose={() => setProfileModalOpen(false)} />
       <QuickActionModal action={activeQuickAction} onClose={() => setActiveQuickAction(null)} />
-      <CartSheetModal visible={cartModalOpen} onClose={() => setCartModalOpen(false)} />
     </SafeAreaView>
   );
 }

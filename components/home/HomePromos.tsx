@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { memo, useEffect, useRef, useState } from 'react';
 import {
   Dimensions,
   NativeScrollEvent,
@@ -83,27 +83,55 @@ function FreeDeliveryIllustration() {
   );
 }
 
+const BANNER_COUNT = 3;
+const AUTO_ADVANCE_MS = 3500;
+
 /**
  * Swipeable promotional banners highlighting Healthcare savings, Best Skin Care, and Free Delivery.
  */
-export function PromoBannerCarousel({ onSelectCategory }: PromoBannerCarouselProps) {
+export const PromoBannerCarousel = memo(function PromoBannerCarousel({
+  onSelectCategory,
+}: PromoBannerCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const scrollRef = useRef<ScrollView>(null);
+  const isDraggingRef = useRef(false);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (isDraggingRef.current) return;
+      setActiveIndex((prev) => {
+        const next = (prev + 1) % BANNER_COUNT;
+        scrollRef.current?.scrollTo({
+          x: next * (BANNER_WIDTH + BANNER_GAP),
+          animated: true,
+        });
+        return next;
+      });
+    }, AUTO_ADVANCE_MS);
+
+    return () => clearInterval(timer);
+  }, []);
 
   const handleMomentumEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    isDraggingRef.current = false;
     const offsetX = event.nativeEvent.contentOffset.x;
     const index = Math.round(offsetX / (BANNER_WIDTH + BANNER_GAP));
-    setActiveIndex(Math.max(0, Math.min(2, index)));
+    setActiveIndex(Math.max(0, Math.min(BANNER_COUNT - 1, index)));
   };
 
   return (
     <View className="mt-5">
       <ScrollView
+        ref={scrollRef}
         horizontal
         showsHorizontalScrollIndicator={false}
         decelerationRate="fast"
         snapToInterval={BANNER_WIDTH + BANNER_GAP}
         snapToAlignment="start"
         contentContainerStyle={{ paddingHorizontal: 16, gap: BANNER_GAP }}
+        onScrollBeginDrag={() => {
+          isDraggingRef.current = true;
+        }}
         onMomentumScrollEnd={handleMomentumEnd}>
         {/* Card 1: Up to 45% Off on Healthcare */}
         <TouchableOpacity
@@ -240,7 +268,7 @@ export function PromoBannerCarousel({ onSelectCategory }: PromoBannerCarouselPro
       </View>
     </View>
   );
-}
+});
 
 interface WellnessCardConfig {
   id: string;
@@ -318,7 +346,7 @@ function DualSupplementArtwork({ colorOne, colorTwo }: { colorOne: string; color
 /**
  * 2x2 showcase inspired by supplement cards, styled with PharmacyWala dual-tone pastel artwork.
  */
-export function WellnessShowcaseSection({
+export const WellnessShowcaseSection = memo(function WellnessShowcaseSection({
   onSelectCategory,
 }: {
   onSelectCategory: (categoryId: CareCategoryId) => void;
@@ -370,7 +398,7 @@ export function WellnessShowcaseSection({
       </View>
     </View>
   );
-}
+});
 
 const TRUST_ITEMS = [
   {
@@ -406,7 +434,7 @@ const TRUST_ITEMS = [
 /**
  * 4-card PharmacyWala care promise strip highlighting authenticity, Rx checks, and safe delivery.
  */
-export function TrustPromiseStrip() {
+export const TrustPromiseStrip = memo(function TrustPromiseStrip() {
   return (
     <View className="mt-7 px-4">
       <Text className="mb-3 text-[16px] font-extrabold tracking-tight text-[#202125]">
@@ -434,4 +462,4 @@ export function TrustPromiseStrip() {
       </View>
     </View>
   );
-}
+});

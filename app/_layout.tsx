@@ -23,6 +23,8 @@ export default function RootLayout() {
         <Stack>
           <Stack.Protected guard={isOnboarded}>
             <Stack.Screen name="(drawer)" options={{ headerShown: false }} />
+            <Stack.Screen name="labs" options={{ headerShown: false }} />
+            <Stack.Screen name="checkout" options={{ headerShown: false }} />
           </Stack.Protected>
           <Stack.Protected guard={!isOnboarded}>
             <Stack.Screen name="onboarding" options={{ headerShown: false }} />

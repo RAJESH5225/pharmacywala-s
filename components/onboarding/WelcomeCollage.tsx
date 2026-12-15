@@ -33,35 +33,35 @@ const TILE_GAP = 12;
 const ITEM_STRIDE = TILE_HEIGHT + TILE_GAP;
 
 const LEFT_COL: TileConfig[] = [
-  { id: 'l1', bg: '#F7F5EE', icon: <Thermometer size={40} color="#D97706" strokeWidth={1.8} /> },
-  { id: 'l2', bg: '#FCEBDC', icon: <Droplets size={40} color="#EA580C" strokeWidth={1.8} /> },
-  { id: 'l3', bg: '#FBECEE', icon: <Bandage size={40} color="#E11D48" strokeWidth={1.8} /> },
-  { id: 'l4', bg: '#E6F7F1', icon: <Tablets size={40} color="#0D9488" strokeWidth={1.8} /> },
-  { id: 'l5', bg: '#FDF4DC', icon: <Pill size={40} color="#CA8A04" strokeWidth={1.8} /> },
+  { id: 'l1', bg: '#EBE1C8', icon: <Thermometer size={40} color="#D97706" strokeWidth={1.8} /> },
+  { id: 'l2', bg: '#F7D2B0', icon: <Droplets size={40} color="#EA580C" strokeWidth={1.8} /> },
+  { id: 'l3', bg: '#F4CBD5', icon: <Bandage size={40} color="#E11D48" strokeWidth={1.8} /> },
+  { id: 'l4', bg: '#C1E8DA', icon: <Tablets size={40} color="#0D9488" strokeWidth={1.8} /> },
+  { id: 'l5', bg: '#F6E2A3', icon: <Pill size={40} color="#CA8A04" strokeWidth={1.8} /> },
 ];
 
 const CENTER_COL: TileConfig[] = [
-  { id: 'c1', bg: '#E3F5FE', icon: <Stethoscope size={42} color="#0284C7" strokeWidth={1.8} /> },
-  { id: 'c2', bg: '#D6F3D6', icon: <Pill size={44} color="#16A34A" strokeWidth={1.8} /> },
-  { id: 'c3', bg: '#DCF0FD', icon: <ShieldPlus size={42} color="#0EA5E9" strokeWidth={1.8} /> },
-  { id: 'c4', bg: '#FDF4DC', icon: <HeartPulse size={42} color="#D97706" strokeWidth={1.8} /> },
-  { id: 'c5', bg: '#EDE9FE', icon: <Microscope size={42} color="#7C3AED" strokeWidth={1.8} /> },
+  { id: 'c1', bg: '#BFE4FA', icon: <Stethoscope size={42} color="#0284C7" strokeWidth={1.8} /> },
+  { id: 'c2', bg: '#B5E4B5', icon: <Pill size={44} color="#16A34A" strokeWidth={1.8} /> },
+  { id: 'c3', bg: '#B5DCFA', icon: <ShieldPlus size={42} color="#0EA5E9" strokeWidth={1.8} /> },
+  { id: 'c4', bg: '#F6E0A6', icon: <HeartPulse size={42} color="#D97706" strokeWidth={1.8} /> },
+  { id: 'c5', bg: '#D4C8FA', icon: <Microscope size={42} color="#7C3AED" strokeWidth={1.8} /> },
 ];
 
 const RIGHT_COL: TileConfig[] = [
-  { id: 'r1', bg: '#FCE6EB', icon: <Activity size={40} color="#DB2777" strokeWidth={1.8} /> },
-  { id: 'r2', bg: '#E6E4FA', icon: <Syringe size={40} color="#6D28D9" strokeWidth={1.8} /> },
-  { id: 'r3', bg: '#FDECD6', icon: <Pill size={40} color="#EA580C" strokeWidth={1.8} /> },
-  { id: 'r4', bg: '#E0F2FE', icon: <ShieldPlus size={40} color="#0284C7" strokeWidth={1.8} /> },
-  { id: 'r5', bg: '#DCFCE7', icon: <Bandage size={40} color="#15803D" strokeWidth={1.8} /> },
+  { id: 'r1', bg: '#F5C4D0', icon: <Activity size={40} color="#DB2777" strokeWidth={1.8} /> },
+  { id: 'r2', bg: '#CCC6F5', icon: <Syringe size={40} color="#6D28D9" strokeWidth={1.8} /> },
+  { id: 'r3', bg: '#F7D0A6', icon: <Pill size={40} color="#EA580C" strokeWidth={1.8} /> },
+  { id: 'r4', bg: '#BAE0FA', icon: <ShieldPlus size={40} color="#0284C7" strokeWidth={1.8} /> },
+  { id: 'r5', bg: '#B6F0C9', icon: <Bandage size={40} color="#15803D" strokeWidth={1.8} /> },
 ];
 
 function CollageTile({ bg, icon }: { bg: string; icon: React.ReactNode }) {
   return (
     <View
       style={{ backgroundColor: bg, height: TILE_HEIGHT, marginBottom: TILE_GAP }}
-      className="w-full items-center justify-center rounded-[24px] shadow-sm">
-      <View className="h-16 w-16 items-center justify-center rounded-2xl bg-white/75">{icon}</View>
+      className="w-full items-center justify-center rounded-[24px]">
+      <View className="h-16 w-16 items-center justify-center rounded-2xl bg-white/85">{icon}</View>
     </View>
   );
 }
@@ -118,19 +118,19 @@ export function WelcomeCollage() {
         <MarqueeColumn
           items={LEFT_COL}
           direction="down"
-          durationMs={16000}
+          durationMs={34000}
           className="-ml-8 flex-1"
         />
         <MarqueeColumn
           items={CENTER_COL}
           direction="up"
-          durationMs={14000}
+          durationMs={30000}
           className="flex-[1.15]"
         />
         <MarqueeColumn
           items={RIGHT_COL}
           direction="down"
-          durationMs={17500}
+          durationMs={36000}
           className="-mr-8 flex-1"
         />
       </View>

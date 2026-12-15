@@ -17,13 +17,13 @@ import {
   PhoneCall,
   Plus,
   RotateCcw,
-  ScanLine,
   ShoppingBag,
   Truck,
   UserCheck,
   X,
 } from 'lucide-react-native';
 
+import { AnimatedHumanLabsLogo } from '@/components/home/AnimatedHumanLabsLogo';
 import { InsetTextInput, OnboardingButton } from '@/components/onboarding/OnboardingPrimitives';
 import { useCartStore } from '@/store/cartStore';
 import { DeliveryLocationType, useOnboardingStore } from '@/store/onboardingStore';
@@ -268,9 +268,9 @@ export function QuickActionModal({ action, onClose }: QuickActionModalProps) {
       bg: '#FCEFF4',
     },
     packages: {
-      title: 'Full Body Health Packages',
-      subtitle: 'At-home blood & preventive checkups with digital reports within 24 hours.',
-      icon: <ScanLine size={26} color="#9333EA" strokeWidth={2} />,
+      title: 'Labs & Diagnostics',
+      subtitle: 'At-home blood & full-body lab tests with digital reports within 24 hours.',
+      icon: <AnimatedHumanLabsLogo size={26} />,
       bg: '#F7ECFC',
     },
     call: {

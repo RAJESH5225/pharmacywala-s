@@ -1,21 +1,38 @@
 import { create } from 'zustand';
 
-import { MedicineProduct } from '@/constants/catalog';
+export type PaymentMethodId = 'razorpay' | 'cod';
+
+export interface CartProduct {
+  id: string;
+  name: string;
+  packSize: string;
+  price: number;
+  mrp: number;
+  kind?: 'medicine' | 'lab';
+}
 
 export interface CartEntry {
-  product: MedicineProduct;
+  product: CartProduct;
   quantity: number;
 }
 
 interface CartState {
   items: Record<string, CartEntry>;
-  addItem: (product: MedicineProduct) => void;
+  wishlist: Record<string, CartProduct>;
+  paymentMethod: PaymentMethodId;
+  addItem: (product: CartProduct) => void;
   decrementItem: (productId: string) => void;
+  moveToWishlist: (productId: string) => void;
+  toggleWishlist: (product: CartProduct) => void;
+  moveFromWishlistToCart: (productId: string) => void;
+  setPaymentMethod: (method: PaymentMethodId) => void;
   clearCart: () => void;
 }
 
 export const useCartStore = create<CartState>((set) => ({
   items: {},
+  wishlist: {},
+  paymentMethod: 'razorpay',
 
   addItem: (product) =>
     set((state) => {
@@ -47,6 +64,53 @@ export const useCartStore = create<CartState>((set) => ({
         },
       };
     }),
+
+  moveToWishlist: (productId) =>
+    set((state) => {
+      const existing = state.items[productId];
+      if (!existing) return state;
+      const nextItems = { ...state.items };
+      delete nextItems[productId];
+      return {
+        items: nextItems,
+        wishlist: {
+          ...state.wishlist,
+          [productId]: existing.product,
+        },
+      };
+    }),
+
+  toggleWishlist: (product) =>
+    set((state) => {
+      const nextWishlist = { ...state.wishlist };
+      if (nextWishlist[product.id]) {
+        delete nextWishlist[product.id];
+      } else {
+        nextWishlist[product.id] = product;
+      }
+      return { wishlist: nextWishlist };
+    }),
+
+  moveFromWishlistToCart: (productId) =>
+    set((state) => {
+      const product = state.wishlist[productId];
+      if (!product) return state;
+      const nextWishlist = { ...state.wishlist };
+      delete nextWishlist[productId];
+      const existing = state.items[productId];
+      return {
+        wishlist: nextWishlist,
+        items: {
+          ...state.items,
+          [productId]: {
+            product,
+            quantity: existing ? existing.quantity + 1 : 1,
+          },
+        },
+      };
+    }),
+
+  setPaymentMethod: (paymentMethod) => set({ paymentMethod }),
 
   clearCart: () => set({ items: {} }),
 }));

@@ -49,7 +49,6 @@ export default function ProfileDetailsScreen() {
           onChangeText={setFirstName}
           placeholder="Enter first name"
           maxLength={100}
-          showCounter
           clearable
           autoCapitalize="words"
           autoComplete="given-name"
@@ -62,7 +61,6 @@ export default function ProfileDetailsScreen() {
           onChangeText={setLastName}
           placeholder="Enter last name"
           maxLength={100}
-          showCounter
           clearable
           autoCapitalize="words"
           autoComplete="family-name"
