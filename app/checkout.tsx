@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import {
@@ -36,6 +36,7 @@ const DELIVERY_FEE = 29;
 
 export default function CheckoutScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const address = useOnboardingStore((s) => s.address);
 
   const items = useCartStore((s) => s.items);
@@ -123,7 +124,7 @@ export default function CheckoutScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#F5F6F8]" edges={['top', 'bottom']}>
+    <SafeAreaView className="flex-1 bg-[#F5F6F8]" edges={['top']}>
       {/* Top Header */}
       <View className="flex-row items-center justify-between border-b border-[#ECECEF] bg-white px-4 pb-3 pt-2">
         <View className="flex-row items-center">
@@ -430,13 +431,14 @@ export default function CheckoutScreen() {
           {/* Pinned Bottom Checkout Dock */}
           <View
             style={{
+              paddingBottom: Math.max(insets.bottom, 12),
               shadowColor: '#000000',
               shadowOffset: { width: 0, height: -4 },
               shadowOpacity: 0.08,
               shadowRadius: 10,
               elevation: 14,
             }}
-            className="relative bg-white px-4 pb-3 pt-2.5">
+            className="relative bg-white px-4 pt-2.5">
             {/* Soft Upward Top Shadow */}
             <View
               pointerEvents="none"

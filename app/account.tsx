@@ -39,8 +39,8 @@ import { useOnboardingStore } from '@/store/onboardingStore';
 function formatIndianPhone(digits: string): string {
   const clean = digits.replace(/\D/g, '').slice(0, 10);
   if (!clean) return 'Not added';
-  if (clean.length <= 5) return `🇮🇳 +91 ${clean}`;
-  return `🇮🇳 +91 ${clean.slice(0, 5)} ${clean.slice(5)}`;
+  if (clean.length <= 5) return `+91 ${clean}`;
+  return `+91 ${clean.slice(0, 5)} ${clean.slice(5)}`;
 }
 
 function getInitials(firstName: string, lastName: string): string {
