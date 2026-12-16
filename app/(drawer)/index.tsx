@@ -8,8 +8,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation, useRouter } from 'expo-router';
-import { DrawerNavigationProp } from 'expo-router/drawer';
+import { useRouter } from 'expo-router';
 import {
   Activity,
   Baby,
@@ -21,7 +20,6 @@ import {
   Heart,
   HeartPulse,
   MapPin,
-  Menu,
   MessageCircle,
   Minus,
   PhoneCall,
@@ -47,6 +45,7 @@ import {
   TrustPromiseStrip,
   WellnessShowcaseSection,
 } from '@/components/home/HomePromos';
+import { NearbyPharmaciesSection } from '@/components/home/NearbyPharmaciesSection';
 import {
   CARE_CATEGORIES,
   CareCategoryId,
@@ -87,7 +86,6 @@ function renderCategoryIcon(id: CareCategoryId, color: string, size = 26) {
 
 export default function HomeScreen() {
   const router = useRouter();
-  const navigation = useNavigation<DrawerNavigationProp<Record<string, undefined>>>();
   const address = useOnboardingStore((s) => s.address);
 
   const cartItems = useCartStore((s) => s.items);
@@ -139,18 +137,9 @@ export default function HomeScreen() {
         className="flex-1"
         behavior="padding"
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 12}>
-        {/* Top Bar: Drawer + Address Selector + Profile & Cart */}
+        {/* Top Bar: Address Selector + Profile & Cart */}
         <View className="flex-row items-center justify-between px-4 pb-2 pt-2">
           <View className="mr-2.5 min-w-0 flex-1 flex-row items-center">
-            <TouchableOpacity
-              onPress={() => navigation.openDrawer()}
-              activeOpacity={0.75}
-              accessibilityRole="button"
-              accessibilityLabel="Open menu"
-              className="mr-2.5 h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F5F4F0]">
-              <Menu size={19} color="#202125" strokeWidth={2.2} />
-            </TouchableOpacity>
-
             <View className="min-w-0 flex-1 items-start">
               <TouchableOpacity
                 onPress={() => setAddressModalOpen(true)}
@@ -201,7 +190,7 @@ export default function HomeScreen() {
 
         <ScrollView
           className="flex-1"
-          contentContainerClassName="pb-28"
+          contentContainerClassName={totalCartItems > 0 ? 'pb-24' : 'pb-4'}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
           {/* Hero Heading */}
@@ -486,6 +475,9 @@ export default function HomeScreen() {
 
           {/* PharmacyWala Care Promise Strip */}
           <TrustPromiseStrip />
+
+          {/* 5 Nearby Pharmacy Shops at Bottom */}
+          <NearbyPharmaciesSection />
         </ScrollView>
 
         {/* Floating Bottom Cart Summary Bar */}

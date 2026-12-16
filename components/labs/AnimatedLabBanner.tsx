@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Dimensions,
+  Linking,
   NativeScrollEvent,
   NativeSyntheticEvent,
   ScrollView,
@@ -8,11 +9,15 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
   useAnimatedStyle,
   useSharedValue,
+  withDelay,
   withRepeat,
+  withSequence,
+  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
@@ -270,54 +275,195 @@ export function AnimatedLabBanner({ onPressFullBody }: { onPressFullBody: () => 
 }
 
 /**
- * Floating Call To Book concierge button positioned ~1/4 from the bottom with a large pulsing icon.
+ * Floating Call To Book button positioned ~1/4 from bottom:
+ * shows only the pulsing phone icon initially, expands to "Call to Book" on first tap,
+ * and opens the phone dialer on the second tap.
  */
 export function CallToBookButton({ onPress }: { onPress: () => void }) {
+  const [expanded, setExpanded] = useState(false);
+  const [measuredWidth, setMeasuredWidth] = useState(59);
+  const collapseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const haloScale = useSharedValue(1);
-  const haloOpacity = useSharedValue(0.45);
-  const defaultBottom = Math.round(Dimensions.get('window').height * 0.25);
+  const haloOpacity = useSharedValue(0.65);
+  const iconRotate = useSharedValue(0);
+  const dragX = useSharedValue(0);
+  const dragY = useSharedValue(0);
+  const startX = useSharedValue(0);
+  const startY = useSharedValue(0);
+  const dragScale = useSharedValue(1);
+  const buttonWidth = useSharedValue(59);
+  const snappedLeft = useSharedValue(false);
+
+  const screenHeight = Dimensions.get('window').height;
+  const defaultBottom = Math.round(screenHeight * 0.25);
+
+  const minY = -(screenHeight - defaultBottom - 110);
+  const maxY = defaultBottom - 24;
+
+  const panGesture = Gesture.Pan()
+    .minDistance(6)
+    .onStart(() => {
+      startX.value = dragX.value;
+      startY.value = dragY.value;
+      dragScale.value = withSpring(1.07, { damping: 12, stiffness: 260 });
+    })
+    .onUpdate((e) => {
+      const leftEdgeX = -(SCREEN_WIDTH - 32 - buttonWidth.value);
+      const nextX = startX.value + e.translationX;
+      const nextY = startY.value + e.translationY;
+      dragX.value = Math.min(14, Math.max(leftEdgeX - 14, nextX));
+      dragY.value = Math.min(maxY + 14, Math.max(minY - 14, nextY));
+    })
+    .onEnd((e) => {
+      const leftEdgeX = -(SCREEN_WIDTH - 32 - buttonWidth.value);
+      const midX = leftEdgeX / 2;
+      const projectedX = dragX.value + e.velocityX * 0.12;
+      const snapToLeft = projectedX < midX;
+
+      snappedLeft.value = snapToLeft;
+      const targetX = snapToLeft ? leftEdgeX : 0;
+      const targetY = Math.min(maxY, Math.max(minY, dragY.value));
+
+      dragScale.value = withSpring(1, { damping: 11, stiffness: 220 });
+      dragX.value = withSpring(targetX, {
+        damping: 11,
+        stiffness: 170,
+        mass: 0.85,
+      });
+      dragY.value = withSpring(targetY, {
+        damping: 13,
+        stiffness: 190,
+      });
+    });
+
+  useEffect(() => {
+    buttonWidth.value = measuredWidth;
+    if (snappedLeft.value) {
+      dragX.value = withSpring(-(SCREEN_WIDTH - 32 - measuredWidth), {
+        damping: 14,
+        stiffness: 200,
+      });
+    }
+  }, [buttonWidth, dragX, measuredWidth, snappedLeft]);
 
   useEffect(() => {
     haloScale.value = withRepeat(
-      withTiming(1.32, { duration: 1300, easing: Easing.out(Easing.ease) }),
+      withTiming(1.65, { duration: 1200, easing: Easing.out(Easing.ease) }),
       -1,
       false
     );
     haloOpacity.value = withRepeat(
-      withTiming(0, { duration: 1300, easing: Easing.out(Easing.ease) }),
+      withTiming(0, { duration: 1200, easing: Easing.out(Easing.ease) }),
       -1,
       false
     );
-  }, [haloOpacity, haloScale]);
+    iconRotate.value = withRepeat(
+      withSequence(
+        withTiming(-14, { duration: 80 }),
+        withTiming(14, { duration: 80 }),
+        withTiming(-10, { duration: 80 }),
+        withTiming(10, { duration: 80 }),
+        withTiming(0, { duration: 80 }),
+        withDelay(1400, withTiming(0, { duration: 0 }))
+      ),
+      -1,
+      false
+    );
+
+    return () => {
+      if (collapseTimerRef.current) {
+        clearTimeout(collapseTimerRef.current);
+      }
+    };
+  }, [haloOpacity, haloScale, iconRotate]);
 
   const haloStyle = useAnimatedStyle(() => ({
     transform: [{ scale: haloScale.value }],
     opacity: haloOpacity.value,
   }));
 
+  const wiggleStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${iconRotate.value}deg` }],
+  }));
+
+  const dragStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: dragX.value },
+      { translateY: dragY.value },
+      { scale: dragScale.value },
+    ],
+  }));
+
+  const handlePress = async () => {
+    if (!expanded) {
+      setExpanded(true);
+      if (collapseTimerRef.current) clearTimeout(collapseTimerRef.current);
+      collapseTimerRef.current = setTimeout(() => {
+        setExpanded(false);
+      }, 4500);
+      return;
+    }
+
+    if (collapseTimerRef.current) clearTimeout(collapseTimerRef.current);
+    setExpanded(false);
+
+    try {
+      const telUrl = 'tel:+9118001029999';
+      const supported = await Linking.canOpenURL(telUrl);
+      if (supported) {
+        await Linking.openURL(telUrl);
+      } else {
+        onPress();
+      }
+    } catch {
+      onPress();
+    }
+  };
+
   return (
-    <View style={{ position: 'absolute', right: 16, bottom: defaultBottom }}>
-      <TouchableOpacity
-        onPress={onPress}
-        activeOpacity={0.88}
-        accessibilityRole="button"
-        accessibilityLabel="Call to book lab test"
-        className="flex-row items-center rounded-full border border-[#BFB2FC] bg-[#DAD1FF] py-2 pl-2 pr-4 shadow-xl">
-        <View className="relative mr-2.5 h-12 w-12 items-center justify-center">
-          <Animated.View style={haloStyle} className="absolute inset-0 rounded-full bg-white" />
-          <View className="h-12 w-12 items-center justify-center rounded-full bg-[#181920]">
-            <PhoneCall size={25} color="#FFFFFF" strokeWidth={2.3} />
+    <GestureDetector gesture={panGesture}>
+      <Animated.View
+        onLayout={(event) => {
+          const w = Math.round(event.nativeEvent.layout.width);
+          if (w !== measuredWidth) {
+            setMeasuredWidth(w);
+          }
+        }}
+        style={[dragStyle, { position: 'absolute', right: 16, bottom: defaultBottom }]}>
+        <TouchableOpacity
+          onPress={handlePress}
+          activeOpacity={0.88}
+          accessibilityRole="button"
+          accessibilityLabel={expanded ? 'Call to Book' : 'Open Call to Book'}
+          style={{
+            shadowColor: '#0284C7',
+            shadowOffset: { width: 0, height: 6 },
+            shadowOpacity: 0.22,
+            shadowRadius: 12,
+            elevation: 8,
+          }}
+          className={`flex-row items-center overflow-visible rounded-full border-[1.5px] border-[#0284C7] bg-[#F5F4F0] ${
+            expanded ? 'py-1.5 pl-1.5 pr-4' : 'p-1.5'
+          }`}>
+          <View className="relative h-11 w-11 items-center justify-center overflow-visible">
+            <Animated.View
+              style={haloStyle}
+              className="absolute inset-0 rounded-full bg-[#38BDF8]"
+            />
+            <View className="h-11 w-11 items-center justify-center rounded-full bg-[#0284C7]">
+              <Animated.View style={wiggleStyle}>
+                <PhoneCall size={21} color="#FFFFFF" strokeWidth={2.3} />
+              </Animated.View>
+            </View>
           </View>
-        </View>
-        <View>
-          <Text className="text-[10px] font-bold uppercase tracking-wider text-[#181920]/75">
-            24×7 Expert
-          </Text>
-          <Text className="text-[13px] font-extrabold leading-[16px] text-[#181920]">
-            Call to Book
-          </Text>
-        </View>
-      </TouchableOpacity>
-    </View>
+          {expanded ? (
+            <Text className="ml-2.5 text-[14px] font-extrabold tracking-tight text-[#0F172A]">
+              Call to Book
+            </Text>
+          ) : null}
+        </TouchableOpacity>
+      </Animated.View>
+    </GestureDetector>
   );
 }

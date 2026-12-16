@@ -1,6 +1,17 @@
-import React, { useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Image,
+  Linking,
+  Modal,
+  Pressable,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as ImagePicker from 'expo-image-picker';
 import {
   BedDouble,
   Briefcase,
@@ -18,6 +29,7 @@ import {
   Plus,
   RotateCcw,
   ShoppingBag,
+  Trash2,
   Truck,
   UserCheck,
   X,
@@ -248,12 +260,105 @@ interface QuickActionModalProps {
   onClose: () => void;
 }
 
+function RxSourceTapCard({
+  label,
+  icon,
+  onPress,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  onPress: () => void;
+}) {
+  const scale = useSharedValue(1);
+  const [pressed, setPressed] = useState(false);
+
+  useEffect(() => {
+    scale.value = withSpring(pressed ? 0.93 : 1, {
+      damping: pressed ? 14 : 12,
+      stiffness: pressed ? 320 : 260,
+    });
+  }, [pressed, scale]);
+
+  const animStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  return (
+    <Animated.View style={animStyle} className="flex-1">
+      <Pressable
+        onPress={onPress}
+        onPressIn={() => setPressed(true)}
+        onPressOut={() => setPressed(false)}
+        className={`items-center rounded-2xl border py-4 ${
+          pressed ? 'border-[#009DE0] bg-[#EBF7FE]' : 'border-[#E4E4E7] bg-[#FAFAFA]'
+        }`}>
+        {icon}
+        <Text className="mt-1.5 text-[13px] font-semibold text-[#202125]">{label}</Text>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
 export function QuickActionModal({ action, onClose }: QuickActionModalProps) {
-  const [rxSelected, setRxSelected] = useState<string | null>(null);
+  const prescriptionUri = useCartStore((s) => s.prescriptionUri);
+  const setPrescriptionUri = useCartStore((s) => s.setPrescriptionUri);
+
+  const pickingRef = useRef(false);
+  const [permissionError, setPermissionError] = useState<string | null>(null);
 
   const handleClose = () => {
-    setRxSelected(null);
+    setPermissionError(null);
     onClose();
+  };
+
+  const handlePickFromCamera = async () => {
+    if (pickingRef.current) return;
+    setPermissionError(null);
+    pickingRef.current = true;
+    try {
+      const permission = await ImagePicker.requestCameraPermissionsAsync();
+      if (!permission.granted) {
+        setPermissionError('Camera permission is required to capture your prescription.');
+        return;
+      }
+      const result = await ImagePicker.launchCameraAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        quality: 0.85,
+      });
+      if (!result.canceled && result.assets[0]?.uri) {
+        setPrescriptionUri(result.assets[0].uri);
+      }
+    } catch {
+      setPermissionError('Unable to open camera on this device. Try selecting from Gallery.');
+    } finally {
+      pickingRef.current = false;
+    }
+  };
+
+  const handlePickFromGallery = async () => {
+    if (pickingRef.current) return;
+    setPermissionError(null);
+    pickingRef.current = true;
+    try {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        setPermissionError('Photo library permission is required to choose a prescription image.');
+        return;
+      }
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        quality: 0.85,
+      });
+      if (!result.canceled && result.assets[0]?.uri) {
+        setPrescriptionUri(result.assets[0].uri);
+      }
+    } catch {
+      setPermissionError('Unable to open gallery. Please check app permissions.');
+    } finally {
+      pickingRef.current = false;
+    }
   };
 
   const configMap: Record<
@@ -319,35 +424,60 @@ export function QuickActionModal({ action, onClose }: QuickActionModalProps) {
               </Text>
 
               {action === 'prescription' ? (
-                rxSelected ? (
-                  <View className="mb-5 flex-row items-center rounded-2xl border border-[#BBF7D0] bg-[#F0FDF4] p-4">
-                    <CheckCircle2 size={20} color="#16A34A" strokeWidth={2.2} />
-                    <Text className="ml-2.5 flex-1 text-[14px] font-semibold text-[#166534]">
-                      {rxSelected} attached (frontend preview). Ready for pharmacist review!
-                    </Text>
-                  </View>
-                ) : (
-                  <View className="mb-5 flex-row gap-3">
-                    <TouchableOpacity
-                      onPress={() => setRxSelected('Camera Rx photo')}
-                      activeOpacity={0.75}
-                      className="flex-1 items-center rounded-2xl border border-[#E4E4E7] bg-[#FAFAFA] py-4">
-                      <Camera size={22} color="#202125" strokeWidth={1.9} />
-                      <Text className="mt-1.5 text-[13px] font-semibold text-[#202125]">
-                        Camera
+                <View className="mb-5">
+                  {permissionError ? (
+                    <View className="mb-3 rounded-2xl border border-[#FECACA] bg-[#FEF2F2] p-3.5">
+                      <Text className="text-[13px] font-medium text-[#B91C1C]">
+                        {permissionError}
                       </Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() => setRxSelected('Gallery Rx image')}
-                      activeOpacity={0.75}
-                      className="flex-1 items-center rounded-2xl border border-[#E4E4E7] bg-[#FAFAFA] py-4">
-                      <ImageIcon size={22} color="#202125" strokeWidth={1.9} />
-                      <Text className="mt-1.5 text-[13px] font-semibold text-[#202125]">
-                        Gallery
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                )
+                      <TouchableOpacity
+                        onPress={() => Linking.openSettings()}
+                        className="mt-1.5 self-start">
+                        <Text className="text-[12.5px] font-bold text-[#991B1B] underline">
+                          Open Settings
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  ) : null}
+
+                  {prescriptionUri ? (
+                    <View className="overflow-hidden rounded-2xl border border-[#BBF7D0] bg-[#F0FDF4]">
+                      <Image
+                        source={{ uri: prescriptionUri }}
+                        className="h-44 w-full bg-[#E4E4E7]"
+                        resizeMode="cover"
+                      />
+                      <View className="flex-row items-center justify-between p-3">
+                        <View className="mr-2 flex-1 flex-row items-center">
+                          <CheckCircle2 size={18} color="#16A34A" strokeWidth={2.2} />
+                          <Text className="ml-2 flex-1 text-[13px] font-semibold text-[#166534]">
+                            Prescription attached & ready
+                          </Text>
+                        </View>
+                        <TouchableOpacity
+                          onPress={() => setPrescriptionUri(null)}
+                          hitSlop={8}
+                          className="flex-row items-center rounded-xl bg-white px-2.5 py-1.5">
+                          <Trash2 size={14} color="#DC2626" strokeWidth={2.2} />
+                          <Text className="ml-1 text-[12px] font-bold text-[#DC2626]">Remove</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  ) : (
+                    <View className="flex-row gap-3">
+                      <RxSourceTapCard
+                        label="Camera"
+                        icon={<Camera size={22} color="#202125" strokeWidth={1.9} />}
+                        onPress={handlePickFromCamera}
+                      />
+                      <RxSourceTapCard
+                        label="Gallery"
+                        icon={<ImageIcon size={22} color="#202125" strokeWidth={1.9} />}
+                        onPress={handlePickFromGallery}
+                      />
+                    </View>
+                  )}
+                </View>
               ) : null}
 
               <OnboardingButton title="Done" variant="sky" onPress={handleClose} />

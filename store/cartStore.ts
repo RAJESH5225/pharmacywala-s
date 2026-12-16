@@ -20,12 +20,14 @@ interface CartState {
   items: Record<string, CartEntry>;
   wishlist: Record<string, CartProduct>;
   paymentMethod: PaymentMethodId;
+  prescriptionUri: string | null;
   addItem: (product: CartProduct) => void;
   decrementItem: (productId: string) => void;
   moveToWishlist: (productId: string) => void;
   toggleWishlist: (product: CartProduct) => void;
   moveFromWishlistToCart: (productId: string) => void;
   setPaymentMethod: (method: PaymentMethodId) => void;
+  setPrescriptionUri: (uri: string | null) => void;
   clearCart: () => void;
 }
 
@@ -33,6 +35,7 @@ export const useCartStore = create<CartState>((set) => ({
   items: {},
   wishlist: {},
   paymentMethod: 'razorpay',
+  prescriptionUri: null,
 
   addItem: (product) =>
     set((state) => {
@@ -111,6 +114,8 @@ export const useCartStore = create<CartState>((set) => ({
     }),
 
   setPaymentMethod: (paymentMethod) => set({ paymentMethod }),
+
+  setPrescriptionUri: (prescriptionUri) => set({ prescriptionUri }),
 
   clearCart: () => set({ items: {} }),
 }));

@@ -22,7 +22,14 @@
           "backgroundColor": "#ffffff"
         }
       ],
-      "expo-localization"
+      "expo-localization",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow PharmacyWala to access your photos to upload a doctor prescription.",
+          "cameraPermission": "Allow PharmacyWala to use your camera to capture a doctor prescription."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
